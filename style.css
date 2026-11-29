@@ -164,7 +164,7 @@ body::before {
       rgba(0, 0, 0, 0.3) 0px,
       rgba(0, 0, 0, 0.3) 2px,
       transparent 2px,
-      transparent 4px
+      transparent 5px
     ),
     linear-gradient(
       rgba(18, 16, 16, 0) 0%, 
@@ -188,7 +188,7 @@ body::after {
     background-position: 0 0, 0 0;
   }
   to {
-    background-position: 0 4px, 0 0;
+    background-position: 0 5px, 0 0;
   }
 }
 
