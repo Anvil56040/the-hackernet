@@ -53,7 +53,7 @@ outline: none;
 }
 /* send button for chat */
 .button-54 {
-  font-family: monospace;
+  font-family: "Tomorrow";
   font-size: 16px;
   background-color: black;
   letter-spacing: 2px;
@@ -120,7 +120,7 @@ outline: none;
 }
 
 p {
-  font-family: "Tomorrow";
+  font-family: "Share Tech Mono", "Tomorrow";
   font-size: 14px;
   margin: auto;
 }
