@@ -1,4 +1,21 @@
- /*.header {
+/* Fonts */
+@font-face {
+  font-family: "Share Tech mono";
+  src: url("/assets/fonts/ShareTechMono-Regular.ttf");
+}
+@font-face {
+  font-family: "Tomorrow";
+  src: url("/assets/fonts/Tomorrow-Regular.ttf");
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("/assets/fonts/Oswald-VariableFont_wght.ttf");
+}
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/assets/fonts/PressStart2P-Regular.ttf");
+}
+/*.header {
   text-align: center;
   margin: 10px auto 10px auto;
   background: transparent;
