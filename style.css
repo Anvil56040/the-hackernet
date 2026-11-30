@@ -1,19 +1,19 @@
 /* Fonts */
 @font-face {
   font-family: "Share Tech mono";
-  src: url("/assets/fonts/ShareTechMono-Regular.ttf");
+  src: url("/assets/fonts/ShareTechMono-Regular.woff2");
 }
 @font-face {
   font-family: "Tomorrow";
-  src: url("/assets/fonts/Tomorrow-Regular.ttf");
+  src: url("/assets/fonts/Tomorrow-Regular.woff2");
 }
 @font-face {
   font-family: "Oswald";
-  src: url("/assets/fonts/Oswald-VariableFont_wght.ttf");
+  src: url("/assets/fonts/Oswald-VariableFont_wght.woff2");
 }
 @font-face {
   font-family: "Press Start 2P";
-  src: url("/assets/fonts/PressStart2P-Regular.ttf");
+  src: url("/assets/fonts/PressStart2P-Regular.woff2");
 }
 /*.header {
   text-align: center;
