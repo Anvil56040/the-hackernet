@@ -175,100 +175,110 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
-  (async function () {
-    const SUPABASE_URL = "https://cxjvxaffqouljkbntpxn.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_SdO1oOjzo1od4WmV__c-Bg_rkHeslD_";
+(async function () {
+  const SUPABASE_URL = "https://cxjvxaffqouljkbntpxn.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_SdO1oOjzo1od4WmV__c-Bg_rkHeslD_";
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const messagesDiv = document.getElementById("chat-messages");
-    const nameInput = document.getElementById("chat-name");
-    const msgInput = document.getElementById("chat-input");
-    const sendBtn = document.getElementById("chat-send");
+  const messagesDiv = document.getElementById("chat-messages");
+  const nameInput = document.getElementById("chat-name");
+  const msgInput = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("chat-send");
 
-    const savedName = localStorage.getItem("chat_nickname");
-    if (savedName) nameInput.value = savedName;
+  // Restore saved nickname if visitor typed one before
+  const savedName = localStorage.getItem("chat_nickname");
+  if (savedName) nameInput.value = savedName;
 
-    nameInput.addEventListener("input", () => {
-      localStorage.setItem("chat_nickname", nameInput.value);
-    });
+  nameInput.addEventListener("input", () => {
+    localStorage.setItem("chat_nickname", nameInput.value);
+  });
 
-    function renderMessage(msg) {
-      const currentName = (nameInput.value.trim() || "Anonymous").toLowerCase();
-      const isSelf = msg.name.trim().toLowerCase() === currentName && currentName !== "anonymous";
+  function formatTime(isoString) {
+    if (!isoString) return "";
+    const date = new Date(isoString);
+    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
 
-      const group = document.createElement("div");
-      group.className = isSelf ? "msg-group self" : "msg-group";
+  function renderMessage(msg) {
+    const currentName = (nameInput.value.trim() || "Anonymous").toLowerCase();
+    const isSelf = msg.name.trim().toLowerCase() === currentName && currentName !== "anonymous";
 
-      const nameEl = document.createElement("div");
-      nameEl.className = "msg-name";
-      nameEl.textContent = msg.name;
+    const group = document.createElement("div");
+    group.className = isSelf ? "msg-group self" : "msg-group";
 
-      const bubble = document.createElement("div");
-      bubble.className = "msg-bubble";
-      bubble.textContent = msg.text;
+    const nameEl = document.createElement("div");
+    nameEl.className = "msg-name";
+    nameEl.textContent = `${msg.name} • ${formatTime(msg.created_at)}`;
 
-      group.appendChild(nameEl);
-      group.appendChild(bubble);
-      messagesDiv.appendChild(group);
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    }
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
+    bubble.textContent = msg.text;
 
-    const { data: initialMessages } = await db
-      .from("messages")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(50);
+    group.appendChild(nameEl);
+    group.appendChild(bubble);
+    messagesDiv.appendChild(group);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
 
-    if (initialMessages) {
-      initialMessages.reverse().forEach(renderMessage);
-    }
+  // Load last 50 messages
+  const { data: initialMessages } = await db
+    .from("messages")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(50);
 
-    db
-      .channel("room-1")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
-        renderMessage(payload.new);
-      })
-      .subscribe();
+  if (initialMessages) {
+    initialMessages.reverse().forEach(renderMessage);
+  }
 
-    let lastSentTime = 0;
-const COOLDOWN_MS = 3000; 
+  // Listen for new messages in real time
+  db
+    .channel("room-1")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (payload) => {
+      renderMessage(payload.new);
+    })
+    .subscribe();
 
-async function sendMessage() {
-  const now = Date.now();
-  if (now - lastSentTime < COOLDOWN_MS) return;
+  let lastSentTime = 0;
+  const COOLDOWN_MS = 3000;
 
-  const name = nameInput.value.trim() || "Anonymous";
-  const text = msgInput.value.trim();
-  if (!text) return;
+  async function sendMessage() {
+    const now = Date.now();
+    if (now - lastSentTime < COOLDOWN_MS) return;
 
-  lastSentTime = now;
-  msgInput.value = "";
+    const name = nameInput.value.trim() || "Anonymous";
+    const text = msgInput.value.trim();
+    if (!text) return;
 
-  sendBtn.disabled = true;
-  let secondsLeft = 3;
-  const originalText = sendBtn.textContent;
-  sendBtn.textContent = `Wait ${secondsLeft}s...`;
+    lastSentTime = now;
+    msgInput.value = "";
 
-  const timer = setInterval(() => {
-    secondsLeft--;
-    if (secondsLeft > 0) {
-      sendBtn.textContent = `Wait ${secondsLeft}s...`;
-    } else {
-      clearInterval(timer);
-      sendBtn.disabled = false;
-      sendBtn.textContent = originalText;
-    }
-  }, 1000);
+    sendBtn.disabled = true;
+    let secondsLeft = 3;
+    const originalText = sendBtn.textContent;
+    sendBtn.textContent = `Wait ${secondsLeft}s...`;
 
-  await db.from("messages").insert([{ name, text }]);
-}
+    const timer = setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft > 0) {
+        sendBtn.textContent = `Wait ${secondsLeft}s...`;
+      } else {
+        clearInterval(timer);
+        sendBtn.disabled = false;
+        sendBtn.textContent = originalText;
+      }
+    }, 1000);
 
-    sendBtn.addEventListener("click", sendMessage);
-    msgInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage();
-    });
-  })();
+    await db.from("messages").insert([{ name, text }]);
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  msgInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+})();
+
 </script>
 
 </body>
